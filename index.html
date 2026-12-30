@@ -31,11 +31,15 @@
     }
 
     .icon-hidden {
-      display: none !important;
+      opacity: 0;
+      transform: scale(0.5) rotate(-90deg);
+      pointer-events: none;
     }
 
     .icon-visible {
-      display: block !important;
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      pointer-events: auto;
     }
 
     #preloader {
@@ -121,12 +125,16 @@
     body {
       height: 100%;
       margin: 0;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
     }
 
     body {
       min-height: 100vh;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       font-family: "Rubik", "Segoe UI", system-ui, sans-serif;
       background: var(--bg-dark);
@@ -135,18 +143,54 @@
       overflow-y: auto;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      padding: 40px 20px;
+      padding: 0 20px;
       box-sizing: border-box;
     }
 
     .main-bio {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 12px;
       width: 100%;
       max-width: 980px;
+      margin-top: 36vh;
       transition: transform 0.6s cubic-bezier(.16, .84, .24, 1), opacity 0.6s ease;
+    }
+
+    .profile-card {
+      width: 698px;
+      max-width: 92vw;
+      padding: 28px;
+      border-radius: 16px;
+      background: rgba(24, 24, 30, 0.55);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow:
+        0 10px 36px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      text-align: left;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(var(--card-offset)) scale(0.96);
+      animation: cardEnter var(--card-duration) cubic-bezier(.16, .84, .24, 1) forwards;
+      animation-delay: var(--card-delay);
+      will-change: transform, opacity;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .actions-container {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 12px;
     }
 
     .bg {
@@ -367,32 +411,6 @@
       transition: opacity 0.6s ease;
     }
 
-    .profile-card {
-      width: 698px;
-      max-width: 92vw;
-      padding: 28px;
-      border-radius: 16px;
-      background: rgba(24, 24, 30, 0.55);
-      backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      box-shadow:
-        0 10px 36px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      text-align: left;
-      position: relative;
-      z-index: 1;
-      opacity: 0;
-      transform: translateY(var(--card-offset)) scale(0.96);
-      animation: cardEnter var(--card-duration) cubic-bezier(.16, .84, .24, 1) forwards;
-      animation-delay: var(--card-delay);
-      will-change: transform, opacity;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
     @keyframes cardEnter {
       0% {
         opacity: 0;
@@ -473,6 +491,11 @@
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
+      min-height: 80px;
+    }
+
+    body.menu-open .actions-card {
+      animation: none;
     }
 
     @keyframes actionsEnter {
@@ -560,16 +583,21 @@
       padding: 0 4px;
       max-height: 0;
       opacity: 0;
-      transform: translateY(-10px);
-      transition: max-height 0.4s ease, opacity 0.4s ease, margin-top 0.4s ease, padding 0.4s ease, transform 0.4s ease;
+      transform: translateY(-10px) scaleY(0.9);
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                  opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                  margin-top 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                  padding 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
       margin-top: 0;
       pointer-events: none;
+      will-change: max-height, opacity, transform, margin-top, padding;
     }
 
     .more-menu.show {
-      max-height: 500px;
+      max-height: 300px;
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scaleY(1);
       margin-top: 4px;
       pointer-events: auto;
       padding: 6px 4px;
@@ -646,18 +674,52 @@
       backdrop-filter: blur(20px) saturate(160%);
       -webkit-backdrop-filter: blur(20px) saturate(160%);
       border: 1px solid rgba(255, 255, 255, 0.06);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #f2f2f2;
-      transition: transform 0.2s, background 0.2s;
+      transition: width 0.4s cubic-bezier(.34, 1.2, .64, 1),
+                  height 0.4s cubic-bezier(.34, 1.2, .64, 1),
+                  padding 0.4s ease;
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      box-sizing: border-box;
     }
 
     .music-btn:hover {
       background: rgba(255, 255, 255, 0.08);
-      transform: scale(1.05);
+    }
+
+    body.player-open .music-btn:hover {
+      background: rgba(22, 22, 28, 0.6);
+    }
+
+    body.player-open .music-btn {
+      width: 260px;
+      height: 90px;
+      padding: 16px;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .music-icon-toggle {
+      transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      transform-origin: center center;
+      pointer-events: none;
+    }
+
+    body.player-open .music-icon-toggle {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
     }
 
     .music-icon {
@@ -667,30 +729,31 @@
     }
 
     .music-panel {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  visibility 0s linear 0.3s;
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 260px;
-      background: rgba(20, 20, 26, 0.7);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.5);
+      height: 90px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-10px) scale(0.95);
-      transition: opacity 0.3s cubic-bezier(.16, .84, .24, 1), transform 0.3s cubic-bezier(.16, .84, .24, 1);
-      position: absolute;
-      top: 60px;
-      left: 0;
+      padding: 16px;
+      box-sizing: border-box;
+      z-index: -1;
     }
 
-    .music-panel.active {
+    body.player-open .music-panel {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
+      transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
+                  visibility 0s linear 0.1s;
+      z-index: 1;
     }
 
     .track-controls {
@@ -719,7 +782,7 @@
       position: absolute;
       top: 0;
       left: 0;
-      transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     input[type=range] {
@@ -750,30 +813,34 @@
     }
 
     input[type=range]::-webkit-slider-thumb {
-      height: 12px;
-      width: 12px;
-      border-radius: 50%;
+      height: 16px;
+      width: 3px;
+      border-radius: 2px;
       background: #fff;
       -webkit-appearance: none;
-      margin-top: -4px;
-      transition: transform 0.1s;
+      margin-top: -6px;
+      transition: transform 0.1s, box-shadow 0.1s;
+      cursor: pointer;
     }
 
     input[type=range]::-moz-range-thumb {
-      height: 12px;
-      width: 12px;
-      border-radius: 50%;
+      height: 16px;
+      width: 3px;
+      border-radius: 2px;
       background: #fff;
       border: none;
-      transition: transform 0.1s;
+      transition: transform 0.1s, box-shadow 0.1s;
+      cursor: pointer;
     }
 
     input[type=range]:active::-webkit-slider-thumb {
-      transform: scale(1.3);
+      transform: scaleY(1.2);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
     }
 
     input[type=range]:active::-moz-range-thumb {
-      transform: scale(1.3);
+      transform: scaleY(1.2);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
     }
 
     #seek-slider {
@@ -793,7 +860,11 @@
     }
 
     #seek-slider::-webkit-slider-thumb {
-      margin-top: 6px;
+      margin-top: 4px;
+    }
+
+    #seek-slider::-moz-range-thumb {
+      margin-top: 0;
     }
 
     .progress-container {
@@ -837,8 +908,38 @@
       gap: 8px;
     }
 
+    .volume-slider-wrap {
+      position: relative;
+      width: 80px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .volume-fill {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 4px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     .volume-slider {
       width: 80px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .volume-slider::-webkit-slider-runnable-track {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .volume-slider::-moz-range-track {
+      background: rgba(255, 255, 255, 0.15);
     }
 
     body.is-hidden .bg::after,
@@ -908,6 +1009,7 @@
     body.is-mobile .actions-card {
       width: 92vw;
       padding: 12px;
+      min-height: 80px;
     }
 
     body.is-mobile .profile-actions {
@@ -979,10 +1081,17 @@
       order: 1;
     }
 
-    body.is-mobile .music-panel {
+    body.is-mobile.player-open .music-btn {
+      width: 220px;
+      height: 56px;
+      padding: 10px 14px;
+    }
+
+    body.is-mobile.player-open .music-panel {
       flex-direction: row;
       align-items: center;
       width: 220px;
+      height: 56px;
       padding: 10px 14px;
     }
 
@@ -1016,33 +1125,36 @@
     <span>Имя пользователя скопировано</span>
   </div>
   <div class="music-container">
-    <button class="music-btn" id="toggle-player">
-      <svg class="music-icon" viewBox="0 0 24 24">
+    <div class="music-btn" id="toggle-player" role="button" tabindex="0">
+      <svg class="music-icon music-icon-toggle" viewBox="0 0 24 24">
         <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
       </svg>
-    </button>
-    <div class="music-panel" id="music-panel">
-      <div class="progress-container">
-        <svg id="wave-svg" preserveAspectRatio="none">
-          <path id="wave-played"></path>
-          <line id="wave-unplayed"></line>
-        </svg>
-        <input type="range" id="seek-slider" max="100" value="0">
-      </div>
-      <div class="track-controls">
-        <button class="play-pause-btn" id="play-btn">
-          <svg class="music-icon icon-visible" id="icon-play" viewBox="0 0 24 24">
-            <path d="M8 5v14l11-7z" />
+      <div class="music-panel" id="music-panel">
+        <div class="progress-container">
+          <svg id="wave-svg" preserveAspectRatio="none">
+            <path id="wave-played"></path>
+            <line id="wave-unplayed"></line>
           </svg>
-          <svg class="music-icon icon-hidden" id="icon-pause" viewBox="0 0 24 24">
-            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-          </svg>
-        </button>
-        <div class="volume-row">
-          <svg class="music-icon" viewBox="0 0 24 24">
-            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
-          </svg>
-          <input type="range" class="volume-slider" id="volume-slider" max="100" value="0">
+          <input type="range" id="seek-slider" max="100" value="0">
+        </div>
+        <div class="track-controls">
+          <button class="play-pause-btn" id="play-btn">
+            <svg class="music-icon icon-visible" id="icon-play" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg class="music-icon icon-hidden" id="icon-pause" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+          </button>
+          <div class="volume-row">
+            <svg class="music-icon" viewBox="0 0 24 24">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+            </svg>
+            <div class="volume-slider-wrap">
+              <div class="volume-fill" id="volume-fill"></div>
+              <input type="range" class="volume-slider" id="volume-slider" max="100" value="0">
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1067,10 +1179,11 @@
           <p class="profile-subtext">Aka: KioSWCB, SWCB</p><!-- Текст под именем -->
         </div>
       </div>
-      <p class="profile-bio">Привет и добро пожаловать на мою страницу)<br>Я не знаю, что тут написать, напишу только то что мне 17 лет и я из Беларуси.</p><!-- Текст профиля -->
+      <p class="profile-bio">Привет и добро пожаловать на мою страницу)<br>Я не знаю, что тут написать, напишу только то что мне 18 лет и я из Беларуси.</p><!-- Текст профиля -->
     </div>
-    <div class="actions-card" role="region" aria-label="actions">
-      <div class="profile-actions">
+    <div class="actions-container">
+      <div class="actions-card" role="region" aria-label="actions">
+        <div class="profile-actions">
 <!-- Discord -->
         <a class="action-btn discord-btn" href="#" id="discord-copy-btn" role="button">
           <span class="logo"><img src="assets/Discord_logo500x500.png" alt="Discord"></span>
@@ -1117,6 +1230,7 @@
           <span class="text">TikTok</span>
         </a>
       </div>
+      </div>
     </div>
   </div>
   <script>
@@ -1134,13 +1248,14 @@
       const isSnowEnabled = false; // Вкл/Выкл снега
 
       const userLang = navigator.language || navigator.userLanguage; // Перевод
-      const copyErrorMsg = /^(ru|uk|be)/i.test(userLang)
+      const isCyrillicLang = /^(ru|uk|be)/i.test(userLang);
+      const copyErrorMsg = isCyrillicLang
         ? 'Не удалось скопировать.'
         : 'Failed to copy.';
-      if (!/^(ru|uk|be)/i.test(userLang)) {
+      if (!isCyrillicLang) {
         document.documentElement.lang = "en";
         document.querySelector('.start-text').textContent = "Click to continue...";
-        document.querySelector('.profile-bio').innerHTML = "Hello and welcome to my page)<br>I don't know what to write here, I'll just write that I'm 17 years old and I'm from Belarus.";
+        document.querySelector('.profile-bio').innerHTML = "Hello and welcome to my page)<br>I don't know what to write here, I'll just write that I'm 18 years old and I'm from Belarus.";
         document.querySelector('#copy-notification span').textContent = "Username copied";
         document.querySelector('#more-btn .text').textContent = "More";
       }
@@ -1284,7 +1399,7 @@
           iconPlay.classList.add('icon-hidden');
           iconPause.classList.remove('icon-hidden');
           iconPause.classList.add('icon-visible');
-        } else { // Светлая память моему коту Шишке
+        } else {
           iconPause.classList.remove('icon-visible');
           iconPause.classList.add('icon-hidden');
           iconPlay.classList.remove('icon-hidden');
@@ -1343,8 +1458,24 @@
       });
       volumeSlider.addEventListener('change', persistPlayer);
       window.addEventListener('pagehide', persistPlayer);
-      toggleBtn.addEventListener('click', () => {
-        panel.classList.toggle('active');
+      const volumeFill = document.getElementById('volume-fill');
+      function updateVolumeFill() {
+        const pct = volumeSlider.value / 100;
+        volumeFill.style.width = (pct * 80) + 'px';
+      }
+      volumeSlider.addEventListener('input', updateVolumeFill);
+      volumeSlider.addEventListener('change', updateVolumeFill);
+      updateVolumeFill();
+      toggleBtn.addEventListener('click', (e) => {
+        if (e.target.closest('.music-panel')) return;
+        const willOpen = !document.body.classList.contains('player-open');
+        document.body.classList.toggle('player-open', willOpen);
+      });
+      toggleBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleBtn.click();
+        }
       });
       playBtn.addEventListener('click', () => {
         if (userWantsPlay && !isPlaying) {
@@ -1383,10 +1514,9 @@
         }
       });
       document.addEventListener('click', function(event) {
-        const isClickInsidePanel = panel.contains(event.target);
-        const isClickOnToggleBtn = toggleBtn.contains(event.target);
-        if (!isClickInsidePanel && !isClickOnToggleBtn) {
-          panel.classList.remove('active');
+        const isClickInsideBtn = toggleBtn.contains(event.target);
+        if (!isClickInsideBtn && document.body.classList.contains('player-open')) {
+          document.body.classList.remove('player-open');
         }
       });
       startOverlay.addEventListener('click', function() {
